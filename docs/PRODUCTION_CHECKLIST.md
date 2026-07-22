@@ -1,0 +1,28 @@
+# Production Checklist
+
+- [ ] Rotate every secret exposed during development.
+- [ ] Generate a new `API_KEY_PEPPER`.
+- [ ] Generate a new `MASTER_ENCRYPTION_KEY`.
+- [ ] Understand that rotating the pepper invalidates old API keys.
+- [ ] Understand that rotating the encryption key makes old encrypted records unreadable.
+- [ ] Use a clean production database.
+- [ ] Generate new production client API keys.
+- [ ] Set `NODE_ENV=production`.
+- [ ] Set `PUBLIC_BASE_URL`.
+- [ ] Enable HTTPS.
+- [ ] Configure firewall.
+- [ ] Do not expose MongoDB publicly.
+- [ ] Configure MongoDB authentication and backups.
+- [ ] Confirm logs contain no secrets.
+- [ ] Confirm Swagger has no real examples.
+- [ ] Decide whether docs are public, protected, or disabled.
+- [ ] Test health endpoints.
+- [ ] Test ownership isolation.
+- [ ] Test invalid API key.
+- [ ] Test expired Xena connection.
+- [ ] Test invalid target UID.
+- [ ] Test insufficient balance.
+- [ ] Test concurrent idempotency.
+- [ ] Configure uptime monitoring.
+- [ ] Configure disk/log monitoring.
+- [ ] Tag the production release.

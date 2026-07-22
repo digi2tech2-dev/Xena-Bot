@@ -1,0 +1,160 @@
+{
+  "info": {
+    "name": "Xena Recharge Adapter API",
+    "description": "Server-to-server API for authorized Xena agency account owners. Never use the client API key in browser JavaScript, mobile apps, public repositories, or URLs. Use only dedicated test credentials with Try It Out or Postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{clientApiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Live",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health/live" }
+        },
+        {
+          "name": "Ready",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health/ready" }
+        }
+      ]
+    },
+    {
+      "name": "Connection Setup",
+      "item": [
+        {
+          "name": "Start Challenge",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/v1/connections/challenge",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Main Agency\",\n  \"username\": \"agency@example.com\",\n  \"password\": \"<agency-password>\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.connectionId) {",
+                  "  pm.environment.set('connectionId', json.data.connectionId);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify Code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/v1/connections/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connectionId\": \"{{connectionId}}\",\n  \"code\": \"{{verificationCode}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Connection",
+          "request": { "method": "GET", "url": "{{baseUrl}}/v1/connections/{{connectionId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Target Verification",
+      "item": [
+        {
+          "name": "Get Target User",
+          "request": { "method": "GET", "url": "{{baseUrl}}/v1/connections/{{connectionId}}/users/{{targetUid}}" }
+        }
+      ]
+    },
+    {
+      "name": "Balance",
+      "item": [
+        {
+          "name": "Get Balance",
+          "request": { "method": "GET", "url": "{{baseUrl}}/v1/connections/{{connectionId}}/balance" }
+        }
+      ]
+    },
+    {
+      "name": "Recharge",
+      "item": [
+        {
+          "name": "Create Recharge",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "url": "{{baseUrl}}/v1/recharges",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connectionId\": \"{{connectionId}}\",\n  \"targetUid\": \"{{targetUid}}\",\n  \"amount\": 1000,\n  \"clientReference\": \"{{clientReference}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.id) {",
+                  "  pm.environment.set('rechargeId', json.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Recharge",
+          "request": { "method": "GET", "url": "{{baseUrl}}/v1/recharges/{{rechargeId}}" }
+        }
+      ]
+    },
+    {
+      "name": "Error Examples",
+      "item": [
+        {
+          "name": "Missing API Key",
+          "auth": { "type": "noauth" },
+          "request": { "method": "GET", "url": "{{baseUrl}}/v1/connections/{{connectionId}}" }
+        },
+        {
+          "name": "Idempotency Conflict Example",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+            ],
+            "url": "{{baseUrl}}/v1/recharges",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"connectionId\": \"{{connectionId}}\",\n  \"targetUid\": \"{{targetUid}}\",\n  \"amount\": 2000,\n  \"clientReference\": \"{{clientReference}}\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
